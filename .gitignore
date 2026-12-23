@@ -1,0 +1,7 @@
+target/
+.idea/
+*.iml
+*.log
+mail.properties
+naver.properties
+/config/

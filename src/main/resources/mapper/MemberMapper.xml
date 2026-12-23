@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.shop.mapper.member.MemberMapper">
+    <!-- 아이디나 이메일이 중복되면 저장을 건너뛴다. -->
+    <insert id="insert" parameterType="map">
+        INSERT INTO members (
+            login_id,
+            password,
+            name,
+            email,
+            role
+        )
+        VALUES (
+            #{loginId},
+            #{password},
+            #{name},
+            #{email},
+            #{role}
+        )
+        ON CONFLICT DO NOTHING
+    </insert>
+
+    <!-- 로그인 아이디로 회원 번호, 비밀번호 해시, 권한을 찾는다. -->
+    <select id="findByLoginId" parameterType="map"
+            resultType="com.example.shop.mapper.member.MemberMapper$Member">
+        SELECT
+            member_id AS "memberId",
+            login_id AS "loginId",
+            password,
+            role
+        FROM members
+        WHERE login_id = #{loginId}
+    </select>
+</mapper>

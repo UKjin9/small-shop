@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.shop.mapper.order.OrderMapper">
+    <!-- 세션의 아이디로 구매자 번호를 찾는다. -->
+    <sql id="buyer">
+        SELECT member_id
+        FROM members
+        WHERE login_id = #{loginId}
+          AND role = 'BUYER'
+    </sql>
+
+    <!-- FOR UPDATE로 주문할 행을 잠근다. 상품 번호가 없으면 본인의 전체 항목을 잠근다. -->
+    <select parameterType="map" id="lockCart" resultType="com.example.shop.mapper.order.OrderMapper$Line">
+        SELECT
+            product_id,
+            quantity
+        FROM carts
+        WHERE member_id = (<include refid="buyer"/>)
+        <if test="productId != null">
+            AND product_id = #{productId}
+        </if>
+        ORDER BY product_id
+    </select>
+
+    <!-- 구매 후 남은 수량이 없는 상품을 장바구니에서 지운다. -->
+    <delete parameterType="map" id="remove">
+        DELETE FROM carts
+        WHERE member_id = (<include refid="buyer"/>)
+          AND product_id = #{productId}
+    </delete>
+
+    <!-- 바로 구매한 수량만큼 장바구니 수량을 줄인다. -->
+    <update parameterType="map" id="reduce">
+        UPDATE carts
+        SET quantity = quantity - #{quantity}
+        WHERE member_id = (<include refid="buyer"/>)
+          AND product_id = #{productId}
+    </update>
+
+    <!-- PostgreSQL RETURNING으로 재고를 차감한 상품의 현재 가격을 받는다. -->
+    <!-- 재고 확인과 차감을 한 문장으로 처리해 음수 재고를 방지한다. -->
+    <select parameterType="map" id="deductStock" resultType="java.lang.Integer"
+            affectData="true" flushCache="true" useCache="false">
+        UPDATE products
+        SET stock = stock - #{quantity}
+        WHERE product_id = #{productId}
+          AND stock >= #{quantity}
+          AND #{quantity} > 0
+        RETURNING price
+    </select>
+
+    <!-- 주문 저장 후 RETURNING으로 생성된 주문 번호를 받는다. -->
+    <select parameterType="map" id="insertOrder" resultType="long"
+            affectData="true" flushCache="true" useCache="false">
+        INSERT INTO orders (
+            member_id,
+            total_price
+        )
+        VALUES (
+            (<include refid="buyer"/>),
+            #{total}
+        )
+        RETURNING order_id
+    </select>
+
+    <!-- 주문 번호에 상품별 수량과 구매 당시 단가를 연결한다. -->
+    <insert parameterType="map" id="insertItem">
+        INSERT INTO order_items (
+            order_id,
+            product_id,
+            quantity,
+            price
+        )
+        VALUES (
+            #{orderId},
+            #{productId},
+            #{quantity},
+            #{price}
+        )
+    </insert>
+</mapper>

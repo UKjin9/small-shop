@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${shopName}">쇼핑몰</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<!-- 다른 화면에서도 불러 쓰는 공통 헤더다. -->
+<header th:fragment="header">
+    <strong th:text="${shopName}">쇼핑몰</strong>
+    <form method="post" th:action="@{/logout}">
+        <span th:text="${loginId}"></span> 님
+        <button>로그아웃</button>
+    </form>
+</header>
+<main>
+    <div th:if="${seller}"><div th:replace="~{sales :: sales}"></div></div>
+    <div class="heading">
+        <h1 th:text="${seller ? '판매자 · 내 상품' : '구매자 · 전체 상품'}"></h1>
+        <a th:if="${seller}" href="/seller/products/new">＋ 상품 등록</a>
+        <a th:unless="${seller}" href="/cart">장바구니</a>
+    </div>
+    <!-- 상품마다 카드를 만들고 구매자에게 상세 링크를 보여 준다. -->
+    <div class="products">
+        <article th:each="item : ${products}">
+            <h2 th:text="${item.productName}"></h2>
+            <p th:if="${seller}" th:text="${item.description}"></p>
+            <strong th:text="|${#numbers.formatInteger(item.price, 1, 'COMMA')}원|"></strong>
+            <span th:text="|재고 ${item.stock}개|"></span>
+            <a th:unless="${seller}" th:href="@{/products/detail(id=${item.productId})}"
+               th:aria-label="|${item.productName} 상세 보기|">상세 보기 →</a>
+        </article>
+    </div>
+    <section th:if="${#lists.isEmpty(products)}">
+        <svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true">
+            <path d="M22 29h48l6 51H16Z" fill="#ffd18c" stroke="#234539" stroke-width="3"/>
+            <path d="M34 37V23a12 12 0 0 1 24 0v14M37 55q9 12 18 0" fill="none" stroke="#234539" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <p>아직 등록된 상품이 없습니다.</p>
+    </section>
+</main>
+</body>
+</html>

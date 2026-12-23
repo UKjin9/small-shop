@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>로그인 | 작은상점</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth">
+<main>
+    <strong>작은상점</strong>
+    <h1>로그인</h1>
+    <p class="error" role="alert" th:if="${param.error}">아이디와 비밀번호를 확인해 주세요.</p>
+    <p th:if="${param.joined}">가입이 완료되었습니다. 로그인해 주세요.</p>
+    <!-- 회원 유형은 서버가 DB에서 확인하므로 아이디와 비밀번호만 입력한다. -->
+    <form method="post" th:action="@{/login}">
+        <label>아이디<input name="loginId" autocomplete="username" maxlength="50" required></label>
+        <label>비밀번호<input type="password" name="password" autocomplete="current-password" required></label>
+        <button>로그인</button>
+    </form>
+    <a href="/signup">회원가입</a>
+</main>
+</body>
+</html>

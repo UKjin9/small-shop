@@ -1,0 +1,101 @@
+/* 전체 페이지의 글꼴과 색상 */
+body {
+    margin: 0;
+    color: #234539;
+    background: #fdfcf8;
+    font-family: "Malgun Gothic", sans-serif;
+}
+header {
+    padding: 22px 7%;
+    border-bottom: 1px solid #dedfd6;
+    font-size: 24px;
+    letter-spacing: -1px;
+}
+main {
+    width: 86%;
+    max-width: 1080px;
+    margin: 56px auto;
+}
+h1 { font-size: 22px; }
+section {
+    text-align: center;
+    padding: 90px 12px;
+    background: #f0f3e9;
+    border-radius: 16px;
+}
+p { font-weight: bold; }
+header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+header form { font-size: 15px; }
+button {
+    cursor: pointer;
+    background: #234539;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font: inherit;
+}
+/* 로그인 및 입력 폼 배치 */
+.auth { background: #f0f3e9; display: grid; place-items: center; min-height: 100vh; }
+.auth main {
+    box-sizing: border-box;
+    max-width: 430px;
+    padding: clamp(24px, 5vw, 42px);
+    margin: 28px auto;
+    background: #fffefa;
+    border-radius: 22px;
+    box-shadow: 0 12px 40px #23453910;
+}
+.auth strong { border-bottom: 4px solid #ffd18c; }
+.auth h1 { font-size: 30px; margin: 14px 0 24px; }
+.auth form { display: grid; gap: 18px; }
+.auth label { font-size: 15px; font-weight: bold; }
+.roles { display: flex; background: #eff2eb; padding: 4px; border-radius: 12px; }
+.roles label { flex: 1; cursor: pointer; padding: 12px 0; text-align: center; border-radius: 9px; }
+.roles label:has(:checked) { background: white; box-shadow: 0 2px 6px #23453922; }
+input { accent-color: #234539; }
+textarea, input:not([type=radio]) {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    border: 1px solid #cdd5cd;
+    border-radius: 9px;
+    padding: 13px;
+    margin-top: 7px;
+    font-size: 16px;
+}
+.auth button { padding: 15px; font-weight: bold; }
+button:hover { background: #306450; }
+.auth a { display: block; text-align: center; margin-top: 22px; color: inherit; }
+.error { color: #a33119; }
+textarea { resize: vertical; font-family: inherit; }
+.heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.heading a { background: #ffd18c; color: inherit; padding: 12px 16px; border-radius: 10px; text-decoration: none; font-weight: bold; }
+/* 화면 너비에 맞게 상품 카드 열 수를 조절한다. */
+.products { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 18px; }
+article { background: #f0f3e9; padding: 24px; border-radius: 16px; overflow-wrap: anywhere; }
+article h2 { margin: 0; font-size: 20px; }
+article p { font-weight: normal; white-space: pre-wrap; }
+article span { margin-left: 16px; }
+.products article h2 { margin-bottom: 16px; }
+article a, .detail a { color: #234539; font-weight: bold; text-underline-offset: 4px; }
+article a { display: block; margin-top: 24px; }
+.detail { max-width: 720px; }
+.detail article { margin-top: 24px; }
+.detail h1 { margin-top: 0; }
+.detail h2 { margin-top: 28px; border-top: 1px solid #cdd5cd; padding-top: 24px; }
+.detail p { line-height: 1.7; }
+/* 장바구니와 상세 화면의 수량 입력 및 버튼 배치 */
+.cart-actions, .cart-actions form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.cart-actions { margin-top: 18px; }
+.cart-actions input[type=number] { display: inline-block; width: 88px; padding: 9px; margin: 0; }
+.cart-actions strong { margin-left: auto; }
+.cart-actions .remove { background: transparent; color: #94331d; text-decoration: underline; }
+.cart-actions button:disabled { opacity: .55; cursor: default; }
+.detail article > a { margin-top: 0; font-size: 20px; }
+.total { text-align: right; font-size: 21px; }
+/* 판매 알림 목록과 팝업 */
+.sales { background: #fff2d9; border-radius: 12px; padding: 16px; margin-bottom: 24px; overflow-wrap: anywhere; }
+.sales summary { cursor: pointer; font-weight: bold; }
+#notices { margin-top: 12px; font-size: 14px; line-height: 1.8; }
+#sale-toast { position: fixed; bottom: 24px; right: 5%; max-width: 75%; padding: 16px; color: white; background: #234539; border-radius: 12px; overflow-wrap: anywhere; }

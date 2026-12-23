@@ -1,0 +1,9 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="sales">
+    <!-- 판매자 화면에서 공유하는 목록이다. sales.js가 새 내용을 채운다. -->
+    <details class="sales" open>
+        <summary>최근 판매 알림</summary>
+        <div id="notices">알림을 확인하고 있습니다.</div>
+    </details>
+    <div id="sale-toast" role="status" hidden></div>
+    <script src="/js/sales.js" defer></script>
+</th:block>

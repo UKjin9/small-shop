@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.shop.mapper.notification.NotificationMapper">
+    <!-- WITH 안에서 상품별 알림을 저장하고 수신 이메일과 메시지를 반환한다. -->
+    <select id="createForOrder" resultType="com.example.shop.mapper.notification.NotificationMapper$Sale"
+            affectData="true" flushCache="true" useCache="false">
+        WITH saved AS (
+            INSERT INTO notifications (
+                seller_id,
+                order_item_id,
+                message
+            )
+            SELECT
+                p.seller_id,
+                i.order_item_id,
+                '「' || p.product_name || '」 ' || i.quantity || '개가 판매되었습니다.'
+            FROM order_items i
+            JOIN products p
+                ON p.product_id = i.product_id
+            WHERE i.order_id = #{orderId}
+            RETURNING seller_id, message
+        )
+        SELECT
+            m.email,
+            s.message
+        FROM saved s
+        JOIN members m
+            ON m.member_id = s.seller_id
+    </select>
+
+    <!-- 판매자 본인의 최근 알림 10건을 조회한다. -->
+    <select id="recent" resultType="com.example.shop.mapper.notification.NotificationMapper$Notice">
+        SELECT
+            n.notification_id,
+            n.message,
+            to_char(n.created_at, 'YYYY-MM-DD HH24:MI')
+        FROM notifications n
+        JOIN members m
+            ON m.member_id = n.seller_id
+        WHERE m.login_id = #{loginId}
+          AND m.role = 'SELLER'
+        ORDER BY n.notification_id DESC
+        LIMIT 10
+    </select>
+</mapper>
