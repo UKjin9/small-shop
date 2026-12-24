@@ -1,29 +1,24 @@
 package com.example.shop.notification.service;
 
-import lombok.RequiredArgsConstructor;
-import com.example.shop.notification.mapper.NotificationMapper.Sale;
+import com.example.shop.notification.domain.Sale;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.mail.MailProperties;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.scheduling.annotation.Async;
-import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 @Slf4j
 @Service
-@EnableAsync
-@RequiredArgsConstructor
 public class MailService {
     private final JavaMailSender sender;
-    private final MailProperties properties;
-    private boolean configured;
+    private final String from;
+    private final boolean configured;
 
-    @jakarta.annotation.PostConstruct
-    void checkMailSettings() {
-        // 네이버 SMTP 인증에 사용하는 계정을 발신 주소로 사용한다.
-        String from = properties.getUsername();
+    public MailService(JavaMailSender sender, MailProperties properties) {
+        this.sender = sender;
+        this.from = properties.getUsername();
         this.configured = from != null && !from.isBlank()
                 && properties.getPassword() != null && !properties.getPassword().isBlank();
         if (!configured) {
@@ -37,7 +32,7 @@ public class MailService {
     public void sendSale(Sale sale) {
         if (!configured) return;
         var mail = new SimpleMailMessage();
-        mail.setFrom(properties.getUsername());
+        mail.setFrom(from);
         mail.setTo(sale.getEmail());
         mail.setSubject("[작은상점] 상품이 판매되었습니다.");
         mail.setText(sale.getMessage());

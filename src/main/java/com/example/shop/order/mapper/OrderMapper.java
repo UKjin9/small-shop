@@ -1,24 +1,25 @@
 package com.example.shop.order.mapper;
 
-import lombok.Value;
-
+import com.example.shop.order.domain.OrderItem;
+import com.example.shop.order.domain.OrderLine;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
-import java.util.Map;
+import org.apache.ibatis.annotations.Param;
 
-// SQL에서 Map의 키로 값을 읽는다. Line은 장바구니 조회 결과에 사용한다.
 @Mapper
 public interface OrderMapper {
-    @Value
-    class Line {
-        long productId;
-        int quantity;
-    }
+    List<OrderLine> lockCart(@Param("memberId") long memberId, @Param("productId") Long productId);
 
-    List<Line> lockCart(Map<String, Object> params);
-    void remove(Map<String, Object> params);
-    void reduce(Map<String, Object> params);
-    Integer deductStock(Map<String, Object> params);
-    long insertOrder(Map<String, Object> params);
-    void insertItem(Map<String, Object> params);
+    void remove(@Param("memberId") long memberId, @Param("productId") long productId);
+
+    void removePurchased(@Param("orderId") long orderId);
+
+    void reduce(@Param("memberId") long memberId, @Param("productId") long productId,
+                @Param("quantity") int quantity);
+
+    Integer deductStock(OrderLine line);
+
+    Long insertOrder(@Param("memberId") long memberId, @Param("total") int total);
+
+    void insertItems(@Param("orderId") long orderId, @Param("items") List<OrderItem> items);
 }
