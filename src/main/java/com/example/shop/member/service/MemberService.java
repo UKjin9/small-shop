@@ -1,37 +1,44 @@
 package com.example.shop.member.service;
 
-import lombok.RequiredArgsConstructor;
-import java.util.Map;
+import com.example.shop.common.exception.BusinessException;
+import com.example.shop.common.exception.ErrorCode;
+import com.example.shop.member.domain.Member;
+import com.example.shop.member.dto.req.LoginReqDto;
+import com.example.shop.member.dto.req.SignupReqDto;
 import com.example.shop.member.mapper.MemberMapper;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
 public class MemberService {
     private final MemberMapper mapper;
-    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+    private final PasswordEncoder encoder;
 
-    // DB에 저장된 해시와 입력 비밀번호를 matches로 비교한다. 실패하면 null을 반환한다.
-    public MemberMapper.Member login(Map<String, String> form) {
-        String password = form.getOrDefault("password", "");
-        // 비밀번호는 Java에서 비교하므로 조회 SQL에는 아이디만 전달한다.
-        var member = mapper.findByLoginId(Map.of("loginId", form.getOrDefault("loginId", "").strip()));
-        if (member == null || password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72
-                || !encoder.matches(password, member.getPassword())) {
-            return null;
+    public Member login(LoginReqDto form) {
+        Member member = mapper.findByLoginId(form.getLoginId().strip());
+        if (member == null || exceedsBcryptLimit(form.getPassword())
+                || !encoder.matches(form.getPassword(), member.getPasswordHash())) {
+            throw new BusinessException(ErrorCode.INVALID_LOGIN);
         }
         return member;
     }
 
-    // 비밀번호는 BCrypt 해시로 저장한다. 중복으로 INSERT가 생략되면 변경된 행 수가 0이다.
-    public boolean signup(Map<String, String> form) {
-        var params = Map.of(
-                "loginId", form.get("loginId").strip(),
-                "password", encoder.encode(form.get("password")),
-                "name", form.get("name").strip(),
-                "email", form.get("email").toLowerCase(java.util.Locale.ROOT),
-                "role", form.get("role"));
-        return mapper.insert(params) == 1;
+    public void signup(SignupReqDto form) {
+        if (exceedsBcryptLimit(form.getPassword())) {
+            throw new BusinessException(ErrorCode.PASSWORD_TOO_LONG);
+        }
+        int inserted = mapper.insert(form.getLoginId().strip(), encoder.encode(form.getPassword()),
+                form.getName().strip(), form.getEmail().toLowerCase(Locale.ROOT), form.getRole());
+        if (inserted == 0) {
+            throw new BusinessException(ErrorCode.DUPLICATE_MEMBER);
+        }
+    }
+
+    private boolean exceedsBcryptLimit(String password) {
+        return password.getBytes(StandardCharsets.UTF_8).length > 72;
     }
 }
