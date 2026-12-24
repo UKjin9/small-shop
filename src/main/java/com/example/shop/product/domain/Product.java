@@ -2,7 +2,7 @@ package com.example.shop.product.domain;
 
 import lombok.Value;
 
-// MyBatis가 상품 조회 결과를 담는다. 등록 요청은 ProductController에서 Map으로 받는다.
+// MyBatis 상품 조회 결과. API 입력과 출력은 각각 별도 DTO를 사용한다.
 @Value
 public class Product {
     String productName;
