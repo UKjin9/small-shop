@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.example.shop.mapper.product.ProductMapper">
+<mapper namespace="com.example.shop.product.mapper.ProductMapper">
     <!-- 상품 번호가 큰 순서로 목록을 조회한다. -->
-    <select id="findAll" resultType="com.example.shop.mapper.product.ProductMapper$Summary">
+    <select id="findAll" resultType="com.example.shop.product.domain.ProductSummary">
         SELECT
             product_id AS "productId",
             product_name AS "productName",
@@ -14,7 +14,7 @@
     </select>
 
     <!-- 상품 한 건의 설명과 가격, 재고를 가져온다. -->
-    <select id="findById" resultType="com.example.shop.dto.Product">
+    <select id="findById" resultType="com.example.shop.product.domain.Product">
         SELECT
             product_name AS "productName",
             description,
@@ -25,7 +25,7 @@
     </select>
 
     <!-- 로그인한 판매자의 번호를 조회해 상품과 함께 저장한다. -->
-    <insert id="insert" parameterType="map">
+    <insert id="insert">
         INSERT INTO products (
             seller_id,
             product_name,
@@ -35,17 +35,17 @@
         )
         SELECT
             member_id,
-            TRIM(#{productName}),
-            #{description},
-            #{price},
-            #{stock}
+            TRIM(#{product.productName}),
+            #{product.description},
+            #{product.price},
+            #{product.stock}
         FROM members
-        WHERE login_id = #{loginId}
+        WHERE member_id = #{memberId}
           AND role = 'SELLER'
     </insert>
 
     <!-- 현재 판매자가 등록한 상품만 조회한다. -->
-    <select id="findBySeller" resultType="com.example.shop.dto.Product">
+    <select id="findBySeller" resultType="com.example.shop.product.domain.Product">
         SELECT
             p.product_name AS "productName",
             p.description,
@@ -54,7 +54,7 @@
         FROM products p
         JOIN members m
             ON m.member_id = p.seller_id
-        WHERE m.login_id = #{loginId}
+        WHERE m.member_id = #{memberId}
           AND m.role = 'SELLER'
         ORDER BY p.product_id DESC
     </select>
