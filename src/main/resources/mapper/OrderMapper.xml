@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.example.shop.mapper.order.OrderMapper">
+<mapper namespace="com.example.shop.order.mapper.OrderMapper">
     <!-- 세션의 아이디로 구매자 번호를 찾는다. -->
     <sql id="buyer">
         SELECT member_id
@@ -11,7 +11,7 @@
     </sql>
 
     <!-- FOR UPDATE로 주문할 행을 잠근다. 상품 번호가 없으면 본인의 전체 항목을 잠근다. -->
-    <select parameterType="map" id="lockCart" resultType="com.example.shop.mapper.order.OrderMapper$Line">
+    <select parameterType="map" id="lockCart" resultType="com.example.shop.order.mapper.OrderMapper$Line">
         SELECT
             product_id,
             quantity

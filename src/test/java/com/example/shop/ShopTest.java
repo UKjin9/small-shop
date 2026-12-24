@@ -1,10 +1,10 @@
 package com.example.shop;
 
-import com.example.shop.service.cart.CartService;
-import com.example.shop.service.member.MemberService;
-import com.example.shop.service.notification.NotificationService;
-import com.example.shop.service.order.OrderService;
-import com.example.shop.service.product.ProductService;
+import com.example.shop.cart.service.CartService;
+import com.example.shop.member.service.MemberService;
+import com.example.shop.notification.service.NotificationService;
+import com.example.shop.order.service.OrderService;
+import com.example.shop.product.service.ProductService;
 import com.example.shop.common.SessionUtil;
 import java.nio.file.Files;
 import java.nio.file.Path;

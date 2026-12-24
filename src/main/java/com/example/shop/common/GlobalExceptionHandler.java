@@ -1,8 +1,8 @@
 package com.example.shop.common;
 
-import com.example.shop.controller.cart.CartController;
-import com.example.shop.controller.order.OrderController;
-import com.example.shop.controller.product.BuyerController;
+import com.example.shop.cart.controller.CartController;
+import com.example.shop.order.controller.OrderController;
+import com.example.shop.product.controller.BuyerController;
 import org.springframework.http.HttpStatus;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.example.shop.mapper.cart.CartMapper">
+<mapper namespace="com.example.shop.cart.mapper.CartMapper">
     <!-- include로 재사용하는 구매자 번호 조회 구문이다. -->
     <sql id="buyer">
         SELECT member_id
@@ -11,7 +11,7 @@
     </sql>
 
     <!-- 장바구니 수량과 상품의 현재 가격 및 재고를 함께 조회한다. -->
-    <select id="findAll" resultType="com.example.shop.mapper.cart.CartMapper$Item">
+    <select id="findAll" resultType="com.example.shop.cart.mapper.CartMapper$Item">
         SELECT
             c.cart_id,
             p.product_id,
