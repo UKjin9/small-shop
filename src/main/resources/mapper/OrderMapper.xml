@@ -7,7 +7,7 @@
         c.member_id = #{memberId} AND m.member_id = c.member_id AND m.role = 'BUYER'
     </sql>
 
-    <!-- 상품 번호가 없으면 본인의 전체 항목을 상품 번호 순으로 조회한다. -->
+    <!-- FOR UPDATE로 주문할 행을 잠근다. 상품 번호가 없으면 본인의 전체 항목을 잠근다. -->
     <select id="lockCart" resultType="com.example.shop.order.domain.OrderLine">
         SELECT c.product_id, c.quantity
         FROM carts c
@@ -17,6 +17,7 @@
             AND c.product_id = #{productId}
         </if>
         ORDER BY c.product_id
+        FOR UPDATE OF c
     </select>
 
     <!-- 구매 후 남은 수량이 없는 상품을 장바구니에서 지운다. -->
