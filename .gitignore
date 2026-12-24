@@ -5,3 +5,6 @@ target/
 mail.properties
 naver.properties
 /config/
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.env*
