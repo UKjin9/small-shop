@@ -15,7 +15,7 @@
 | 상품 추가와 수량 설정이 모두 POST였다 | 추가는 POST, 수량 교체는 PUT으로 구분한다 | [같은 수량을 두 번 지정한 테스트](src/test/java/com/example/shop/cart/CartTest.java) |
 | 같은 장바구니를 동시에 두 번 주문할 수 있었다 | 주문 트랜잭션에서 대상 행을 `FOR UPDATE`로 잠근다 | [두 요청으로 재현한 실험](docs/study/14-cart-lock.md) |
 
-이번 변경은 `improvement/react-cart-api` 브랜치에 모았다. 이후 개선은 작업마다 새 `improvement/<주제>` 브랜치를 만든다. 앞선 변경이 필요한 작업은 해당 개선 브랜치에서 시작하고, 독립적인 작업은 기준 브랜치에서 시작한다.
+React 전환은 [PR #2](https://github.com/UKjin9/small-shop/pull/2)에 정리했다. 이후 개선은 [작업 절차](CONTRIBUTING.md)에 따라 이슈별로 새 브랜치를 만들고 PR에서 검증한다.
 
 ## 실행 환경
 
