@@ -1,36 +1,38 @@
 package com.example.shop.cart.service;
 
+import com.example.shop.cart.domain.CartItem;
+import com.example.shop.cart.dto.res.CartResDto;
 import com.example.shop.cart.mapper.CartMapper;
+import com.example.shop.common.exception.BusinessException;
+import com.example.shop.common.exception.ErrorCode;
 import java.util.List;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
 public class CartService {
-    private final CartMapper mapper;
+    private final CartMapper cartMapper;
 
-    public List<CartMapper.Item> findAll(String loginId) {
-        return mapper.findAll(loginId);
+    public CartResDto getCart(long memberId) {
+        List<CartItem> items = cartMapper.findAll(memberId);
+        long total = items.stream().mapToLong(CartItem::calculateSubtotal).sum();
+        return CartResDto.of(items, total);
     }
 
-    public long total(List<CartMapper.Item> items) {
-        return items.stream().mapToLong(CartMapper.Item::subtotal).sum();
+    public void add(long memberId, long productId, int quantity) {
+        if (cartMapper.add(memberId, productId, quantity) == 0) {
+            throw new BusinessException(ErrorCode.CART_ADD_FAILED);
+        }
     }
 
-    // SQL에서 재고와 기존 수량을 함께 확인한다. 변경한 행이 없으면 false다.
-    public boolean add(String loginId, long productId, int quantity) {
-        return quantity > 0 && mapper.add(Map.of("loginId", loginId,
-                "productId", productId, "quantity", quantity)) == 1;
+    public void update(long memberId, long cartId, int quantity) {
+        if (cartMapper.update(memberId, cartId, quantity) == 0) {
+            throw new BusinessException(ErrorCode.CART_UPDATE_FAILED);
+        }
     }
 
-    public boolean update(String loginId, long cartId, int quantity) {
-        return quantity > 0 && mapper.update(Map.of("loginId", loginId,
-                "cartId", cartId, "quantity", quantity)) == 1;
-    }
-
-    public void delete(String loginId, long cartId) {
-        mapper.delete(Map.of("loginId", loginId, "cartId", cartId));
+    public void delete(long memberId, long cartId) {
+        cartMapper.delete(memberId, cartId);
     }
 }
