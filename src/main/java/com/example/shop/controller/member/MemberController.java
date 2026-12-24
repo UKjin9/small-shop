@@ -56,7 +56,7 @@ public class MemberController {
 
     // 누락된 입력값은 빈 문자열로 받아 공백과 함께 검사한다.
     @PostMapping("/signup")
-    public String register(@RequestParam Map<String, String> form, Model model , RegisterationInfo info) {
+    public String register(@RequestParam Map<String, String> form, Model model) {
         String loginId = form.getOrDefault("loginId", "");
         String password = form.getOrDefault("password", "");
         String name = form.getOrDefault("name", "");
