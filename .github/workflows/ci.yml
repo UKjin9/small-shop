@@ -1,0 +1,72 @@
+name: Small Shop CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: small-shop-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: shoppingmall_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-local-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d shoppingmall_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run tests and build the Spring Boot JAR
+        env:
+          POSTGRES_PASSWORD: ci-local-only
+          SPRING_DATASOURCE_URL: jdbc:postgresql://127.0.0.1:5432/shoppingmall_test
+          SHOP_TEST_URL: jdbc:postgresql://127.0.0.1:5432/shoppingmall_test
+        run: mvn --batch-mode --no-transfer-progress verify
+
+      - name: Check that the concurrent order test ran
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          reports = [ET.parse(p).getroot() for p in Path("target/surefire-reports").glob("TEST-*.xml")]
+          for key in ("tests", "failures", "errors", "skipped"):
+              print(key, sum(int(r.get(key, 0)) for r in reports))
+          if not any(t.get("name") == "onlyOneOrderForTheSameCart" and t.find("skipped") is None
+                     for r in reports for t in r.findall("testcase")):
+              raise SystemExit("Concurrent order test missing or skipped. Check SHOP_TEST_URL.")
+          PY
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build React
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build

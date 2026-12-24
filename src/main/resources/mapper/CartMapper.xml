@@ -1,17 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.example.shop.mapper.cart.CartMapper">
-    <!-- include로 재사용하는 구매자 번호 조회 구문이다. -->
-    <sql id="buyer">
-        SELECT member_id
-        FROM members
-        WHERE login_id = #{loginId}
-          AND role = 'BUYER'
-    </sql>
-
+<mapper namespace="com.example.shop.cart.mapper.CartMapper">
     <!-- 장바구니 수량과 상품의 현재 가격 및 재고를 함께 조회한다. -->
-    <select id="findAll" resultType="com.example.shop.mapper.cart.CartMapper$Item">
+    <select id="findAll" resultType="com.example.shop.cart.domain.CartItem">
         SELECT
             c.cart_id,
             p.product_id,
@@ -22,12 +14,13 @@
         FROM carts c
         JOIN products p
             ON c.product_id = p.product_id
-        WHERE c.member_id = (<include refid="buyer"/>)
+        JOIN members m ON m.member_id = c.member_id
+        WHERE c.member_id = #{memberId} AND m.role = 'BUYER'
         ORDER BY c.cart_id DESC
     </select>
 
     <!-- 같은 상품이면 EXCLUDED.quantity에 담긴 요청 수량을 더한다. 재고를 초과하면 변경하지 않는다. -->
-    <insert id="add" parameterType="map">
+    <insert id="add">
         INSERT INTO carts (
             member_id,
             product_id,
@@ -37,9 +30,9 @@
             m.member_id,
             p.product_id,
             #{quantity}
-        FROM (<include refid="buyer"/>) m
-        CROSS JOIN products p
-        WHERE p.product_id = #{productId}
+        FROM members m
+        JOIN products p ON p.product_id = #{productId}
+        WHERE m.member_id = #{memberId} AND m.role = 'BUYER'
           AND #{quantity} BETWEEN 1 AND p.stock
         ON CONFLICT (member_id, product_id) DO UPDATE
         SET quantity = carts.quantity + EXCLUDED.quantity
@@ -51,20 +44,23 @@
     </insert>
 
     <!-- 본인 상품의 수량을 재고 범위 안에서 변경한다. -->
-    <update id="update" parameterType="map">
+    <update id="update">
         UPDATE carts c
         SET quantity = #{quantity}
-        FROM products p
+        FROM products p, members m
         WHERE c.cart_id = #{cartId}
-          AND c.member_id = (<include refid="buyer"/>)
+          AND c.member_id = #{memberId}
+          AND m.member_id = c.member_id AND m.role = 'BUYER'
           AND c.product_id = p.product_id
           AND #{quantity} BETWEEN 1 AND p.stock
     </update>
 
     <!-- 구매자 번호도 확인해 다른 회원의 장바구니 항목을 보호한다. -->
-    <delete id="delete" parameterType="map">
-        DELETE FROM carts
-        WHERE cart_id = #{cartId}
-          AND member_id = (<include refid="buyer"/>)
+    <delete id="delete">
+        DELETE FROM carts c
+        USING members m
+        WHERE c.cart_id = #{cartId}
+          AND c.member_id = #{memberId}
+          AND m.member_id = c.member_id AND m.role = 'BUYER'
     </delete>
 </mapper>
