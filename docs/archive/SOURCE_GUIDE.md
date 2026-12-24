@@ -1,14 +1,16 @@
 # 작은상점 소스 읽기
 
+> 이 글은 React 전환 전의 Thymeleaf 버전(`v1.0.0-original`)을 설명한다. 현재 실행 방법과 화면별 대응 코드는 [README](../../README.md)에서 확인한다.
+
 ## 기능별 파일 찾기
 
 먼저 역할별 패키지를 열고 그 안에서 기능 이름을 찾는다. 예를 들어 판매 알림 조회는 다음 순서로 읽는다.
 
-1. [NotificationController](src/main/java/com/example/shop/controller/notification/NotificationController.java)가 세션에서 판매자 아이디를 가져온다.
-2. [NotificationService](src/main/java/com/example/shop/service/notification/NotificationService.java)가 최근 알림 조회를 요청한다.
-3. [NotificationMapper](src/main/java/com/example/shop/mapper/notification/NotificationMapper.java)의 메서드와 [NotificationMapper.xml](src/main/resources/mapper/NotificationMapper.xml)의 SQL이 연결된다. XML의 namespace에는 인터페이스의 전체 패키지 이름을 적는다.
+1. [NotificationController](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/controller/notification/NotificationController.java)가 세션에서 판매자 아이디를 가져온다.
+2. [NotificationService](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/service/notification/NotificationService.java)가 최근 알림 조회를 요청한다.
+3. [NotificationMapper](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/mapper/notification/NotificationMapper.java)의 메서드와 [NotificationMapper.xml](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/resources/mapper/NotificationMapper.xml)의 SQL이 연결된다. XML의 namespace에는 인터페이스의 전체 패키지 이름을 적는다.
 
-상품 목록은 구매자와 판매자 모두 `controller/product`에서 찾는다. 여러 기능이 공유하는 [SessionUtil](src/main/java/com/example/shop/common/SessionUtil.java), [FormNumbers](src/main/java/com/example/shop/common/FormNumbers.java), [GlobalExceptionHandler](src/main/java/com/example/shop/common/GlobalExceptionHandler.java)는 `common`에 있다. 로그인과 권한 검사를 담당하는 인터셉터는 `config`에 있다.
+상품 목록은 구매자와 판매자 모두 `controller/product`에서 찾는다. 여러 기능이 공유하는 [SessionUtil](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/common/SessionUtil.java), [FormNumbers](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/common/FormNumbers.java), [GlobalExceptionHandler](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/common/GlobalExceptionHandler.java)는 `common`에 있다. 로그인과 권한 검사를 담당하는 인터셉터는 `config`에 있다.
 
 [개선 이유와 테스트 실행 방법](IMPROVEMENTS.md)
 
@@ -169,40 +171,40 @@ Lombok의 `@RequiredArgsConstructor`는 컴파일할 때 초기값이 없는 `fi
 
 ## 전체 소스 바로가기
 
-- [ShopApplication.java](src/main/java/com/example/shop/ShopApplication.java)
-- [SessionInterceptor.java](src/main/java/com/example/shop/config/SessionInterceptor.java)
-- [WebConfig.java](src/main/java/com/example/shop/config/WebConfig.java)
-- [BuyerController.java](src/main/java/com/example/shop/controller/product/BuyerController.java)
-- [CartController.java](src/main/java/com/example/shop/controller/cart/CartController.java)
-- [FormNumbers.java](src/main/java/com/example/shop/common/FormNumbers.java)
-- [HomeController.java](src/main/java/com/example/shop/controller/home/HomeController.java)
-- [MemberController.java](src/main/java/com/example/shop/controller/member/MemberController.java)
-- [NotificationController.java](src/main/java/com/example/shop/controller/notification/NotificationController.java)
-- [OrderController.java](src/main/java/com/example/shop/controller/order/OrderController.java)
-- [ProductController.java](src/main/java/com/example/shop/controller/product/ProductController.java)
-- [Product.java](src/main/java/com/example/shop/dto/Product.java)
-- [CartMapper.java](src/main/java/com/example/shop/mapper/cart/CartMapper.java)
-- [MemberMapper.java](src/main/java/com/example/shop/mapper/member/MemberMapper.java)
-- [NotificationMapper.java](src/main/java/com/example/shop/mapper/notification/NotificationMapper.java)
-- [OrderMapper.java](src/main/java/com/example/shop/mapper/order/OrderMapper.java)
-- [ProductMapper.java](src/main/java/com/example/shop/mapper/product/ProductMapper.java)
-- [MailService.java](src/main/java/com/example/shop/service/mail/MailService.java)
-- [MemberService.java](src/main/java/com/example/shop/service/member/MemberService.java)
-- [OrderService.java](src/main/java/com/example/shop/service/order/OrderService.java)
-- [application.properties](src/main/resources/application.properties)
-- [CartMapper.xml](src/main/resources/mapper/CartMapper.xml)
-- [MemberMapper.xml](src/main/resources/mapper/MemberMapper.xml)
-- [NotificationMapper.xml](src/main/resources/mapper/NotificationMapper.xml)
-- [OrderMapper.xml](src/main/resources/mapper/OrderMapper.xml)
-- [ProductMapper.xml](src/main/resources/mapper/ProductMapper.xml)
-- [style.css](src/main/resources/static/css/style.css)
-- [sales.js](src/main/resources/static/js/sales.js)
-- [cart.html](src/main/resources/templates/cart.html)
-- [detail.html](src/main/resources/templates/detail.html)
-- [index.html](src/main/resources/templates/index.html)
-- [login.html](src/main/resources/templates/login.html)
-- [productForm.html](src/main/resources/templates/productForm.html)
-- [sales.html](src/main/resources/templates/sales.html)
-- [signup.html](src/main/resources/templates/signup.html)
-- [schema.sql](sql/schema.sql)
-- [pom.xml](pom.xml)
+- [ShopApplication.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/ShopApplication.java)
+- [SessionInterceptor.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/config/SessionInterceptor.java)
+- [WebConfig.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/config/WebConfig.java)
+- [BuyerController.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/controller/product/BuyerController.java)
+- [CartController.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/controller/cart/CartController.java)
+- [FormNumbers.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/common/FormNumbers.java)
+- [HomeController.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/controller/home/HomeController.java)
+- [MemberController.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/controller/member/MemberController.java)
+- [NotificationController.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/controller/notification/NotificationController.java)
+- [OrderController.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/controller/order/OrderController.java)
+- [ProductController.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/controller/product/ProductController.java)
+- [Product.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/dto/Product.java)
+- [CartMapper.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/mapper/cart/CartMapper.java)
+- [MemberMapper.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/mapper/member/MemberMapper.java)
+- [NotificationMapper.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/mapper/notification/NotificationMapper.java)
+- [OrderMapper.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/mapper/order/OrderMapper.java)
+- [ProductMapper.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/mapper/product/ProductMapper.java)
+- [MailService.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/service/mail/MailService.java)
+- [MemberService.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/service/member/MemberService.java)
+- [OrderService.java](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/java/com/example/shop/service/order/OrderService.java)
+- [application.properties](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/resources/application.properties)
+- [CartMapper.xml](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/resources/mapper/CartMapper.xml)
+- [MemberMapper.xml](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/resources/mapper/MemberMapper.xml)
+- [NotificationMapper.xml](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/resources/mapper/NotificationMapper.xml)
+- [OrderMapper.xml](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/resources/mapper/OrderMapper.xml)
+- [ProductMapper.xml](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/resources/mapper/ProductMapper.xml)
+- [style.css](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/resources/static/css/style.css)
+- [sales.js](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/resources/static/js/sales.js)
+- [cart.html](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/resources/templates/cart.html)
+- [detail.html](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/resources/templates/detail.html)
+- [index.html](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/resources/templates/index.html)
+- [login.html](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/resources/templates/login.html)
+- [productForm.html](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/resources/templates/productForm.html)
+- [sales.html](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/resources/templates/sales.html)
+- [signup.html](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/resources/templates/signup.html)
+- [schema.sql](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/sql/schema.sql)
+- [pom.xml](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/pom.xml)
