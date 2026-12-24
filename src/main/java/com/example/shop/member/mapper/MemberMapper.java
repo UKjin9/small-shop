@@ -1,22 +1,13 @@
 package com.example.shop.member.mapper;
 
-import lombok.Value;
-
+import com.example.shop.member.domain.Member;
 import org.apache.ibatis.annotations.Mapper;
-import java.util.Map;
+import org.apache.ibatis.annotations.Param;
 
-// XML의 #{loginId} 등은 전달한 Map의 키를 읽는다.
 @Mapper
 public interface MemberMapper {
-    @Value
-    class Member {
-        long memberId;
-        String loginId;
-        @lombok.ToString.Exclude
-        String password;
-        String role;
-    }
+    Member findByLoginId(@Param("loginId") String loginId);
 
-    Member findByLoginId(Map<String, String> params);
-    int insert(Map<String, String> params);
+    int insert(@Param("loginId") String loginId, @Param("passwordHash") String passwordHash,
+               @Param("name") String name, @Param("email") String email, @Param("role") String role);
 }
