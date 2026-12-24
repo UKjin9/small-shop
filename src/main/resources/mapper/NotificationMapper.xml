@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.example.shop.mapper.notification.NotificationMapper">
+<mapper namespace="com.example.shop.notification.mapper.NotificationMapper">
     <!-- WITH 안에서 상품별 알림을 저장하고 수신 이메일과 메시지를 반환한다. -->
-    <select id="createForOrder" resultType="com.example.shop.mapper.notification.NotificationMapper$Sale"
+    <select id="createForOrder" resultType="com.example.shop.notification.mapper.NotificationMapper$Sale"
             affectData="true" flushCache="true" useCache="false">
         WITH saved AS (
             INSERT INTO notifications (
@@ -30,7 +30,7 @@
     </select>
 
     <!-- 판매자 본인의 최근 알림 10건을 조회한다. -->
-    <select id="recent" resultType="com.example.shop.mapper.notification.NotificationMapper$Notice">
+    <select id="recent" resultType="com.example.shop.notification.mapper.NotificationMapper$Notice">
         SELECT
             n.notification_id,
             n.message,
