@@ -1,5 +1,7 @@
 # 작은상점에서 공부할 질문과 개선 후보
 
+> 이 글은 React 전환 전의 검토안이다. 장바구니 잠금을 비롯한 실험 결과는 [검증 기록](../testing/verification.md)에 정리했다.
+
 [상세 설명과 실습 코드](backend-study.md)와 함께 읽는다. 아래 실험은 제안 단계이며 실행 결과가 아니다.
 
 ## 1. 주문 코드를 읽기 쉽게 만들려면
@@ -16,7 +18,7 @@
 
 ## 3. 한 장바구니를 두 번 구매할 수 있을까
 
-[OrderMapper.xml](src/main/resources/mapper/OrderMapper.xml)의 lockCart에는 FOR UPDATE 주석이 있지만 조회는 ORDER BY로 끝난다. 정렬은 행 잠금을 제공하지 않는다. deductStock의 조건부 UPDATE는 재고 부족을 검사하며 같은 구매 의도를 구분하지 않는다.
+[OrderMapper.xml](https://github.com/UKjin9/small-shop/blob/v1.0.0-original/src/main/resources/mapper/OrderMapper.xml)의 lockCart에는 FOR UPDATE 주석이 있지만 조회는 ORDER BY로 끝난다. 정렬은 행 잠금을 제공하지 않는다. deductStock의 조건부 UPDATE는 재고 부족을 검사하며 같은 구매 의도를 구분하지 않는다.
 
 **첫 실험**은 격리된 테스트 DB에서 같은 구매자, 장바구니 한 줄, 수량 1, 초기 재고 10으로 시작한다. 서로 다른 DB 연결에서 buyCart를 동시에 호출한다. 두 요청이 첫 삭제 전에 조회하도록 조회 시점을 조절해 실험한다. 최종 주문 1건, 재고 9개, 빈 장바구니가 기대 결과다. 주문 2건과 재고 8개가 관찰되면 중복 구매다. 재고가 1개면 재고 조건이 문제를 가릴 수 있다.
 
